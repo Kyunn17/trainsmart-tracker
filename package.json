@@ -9,9 +9,10 @@
     "docs"
   ],
   "scripts": {
-    "build": "turbo run build",
+    "build": "turbo run build --filter=frontend",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "build:all": "turbo run build",
     "build:frontend": "npm run build --workspace=frontend",
     "build:docs": "npm run build --workspace=docs",
     "dev:frontend": "npm run dev --workspace=frontend",
