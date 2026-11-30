@@ -14,6 +14,7 @@ import {
   Layers,
   BookOpen,
   BarChart3,
+  UserCog,
   Menu,
   X,
 } from "lucide-react";
@@ -134,6 +135,13 @@ export default function AppShell({ children }: AppShellProps) {
         activeClass: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
       });
     }
+
+    navItems.push({
+      href: "/profile",
+      label: "Profil",
+      icon: <UserCog className="w-4 h-4 shrink-0" />,
+      activeClass: "bg-[#FFF1EA] text-[#A83D0B] border-[#F4C4AC]",
+    });
   }
 
   const isNavActive = (href: string) =>
@@ -312,7 +320,15 @@ export default function AppShell({ children }: AppShellProps) {
       {/* Bottom User Card */}
       {user && (
         <div className="p-3 border-t border-[#DCE1D8] space-y-2.5 bg-[#F5F6F3]/60">
-          <div className="px-2.5 py-2 rounded-xl bg-white border border-[#DCE1D8] flex items-center justify-between gap-2">
+          <Link
+            href="/profile"
+            onClick={onNavigate}
+            className={`px-2.5 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
+              pathname === "/profile"
+                ? "bg-[#FFF1EA] border-[#F4C4AC]"
+                : "bg-white border-[#DCE1D8] hover:border-[#8E9891]"
+            }`}
+          >
             <div className="min-w-0">
               <p
                 className="text-sm font-semibold text-[#141916] truncate"
@@ -329,7 +345,7 @@ export default function AppShell({ children }: AppShellProps) {
             >
               {roleLabel[user.role]}
             </span>
-          </div>
+          </Link>
 
           <button
             type="button"

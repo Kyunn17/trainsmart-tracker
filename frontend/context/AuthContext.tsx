@@ -18,6 +18,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<{ success: boolean; message?: string; user?: User }>;
   register: (payload: Record<string, unknown>) => Promise<{ success: boolean; message?: string; errors?: unknown; user?: User }>;
   logout: () => Promise<void>;
+  clearAuthState: () => void;
   chooseTrainer: (trainerId: number | null) => Promise<{ success: boolean; message: string }>;
   refreshUser: () => Promise<void>;
 }
@@ -68,6 +69,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   };
 
+  const clearAuthState = () => {
+    setAuthToken(null);
+    setUser(null);
+  };
+
   const chooseTrainer = async (trainerId: number | null) => {
     const res = await selectPersonalTrainer(trainerId);
     if (res.success) {
@@ -84,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         logout,
+        clearAuthState,
         chooseTrainer,
         refreshUser,
       }}

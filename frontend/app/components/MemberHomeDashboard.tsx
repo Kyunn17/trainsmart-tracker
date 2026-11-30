@@ -423,6 +423,13 @@ export default function MemberHomeDashboard() {
               </>
             )}
 
+            <Link
+              href="/profile"
+              className="min-h-[44px] px-4 bg-white hover:bg-[#ECEFE9] border border-[#8E9891] text-[#141916] font-semibold rounded-xl text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <span>Profil</span>
+            </Link>
+
             {user.role === "admin" && (
               <>
                 <Link

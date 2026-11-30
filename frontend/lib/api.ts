@@ -2,6 +2,7 @@ import {
   Category,
   WorkoutLogEntry,
   User,
+  UpdateProfilePayload,
   ClientProgressResponse,
   Split,
   Exercise,
@@ -166,6 +167,91 @@ export async function apiLogout(): Promise<void> {
     // Ignore error
   } finally {
     setAuthToken(null);
+  }
+}
+
+/* ========================================================================= */
+/* SELF-SERVICE PROFILE APIS                                                 */
+/* ========================================================================= */
+
+export async function apiGetProfile(): Promise<User | null> {
+  const token = getAuthToken();
+  if (!token) return null;
+  try {
+    const res = await fetch(`${API_BASE}/profile`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.user || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function apiUpdateProfile(payload: UpdateProfilePayload): Promise<{
+  success: boolean;
+  message: string;
+  user?: User;
+  errors?: Record<string, string[]>;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/profile`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data.message || 'Gagal memperbarui profil.',
+        errors: data.errors,
+      };
+    }
+    return {
+      success: true,
+      message: data.message || 'Profil berhasil diperbarui.',
+      user: data.user,
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.',
+    };
+  }
+}
+
+export async function apiDeleteProfile(password: string): Promise<{
+  success: boolean;
+  message: string;
+  errors?: Record<string, string[]>;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/profile`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data.message || 'Gagal menghapus akun.',
+        errors: data.errors,
+      };
+    }
+    setAuthToken(null);
+    return {
+      success: true,
+      message: data.message || 'Akun berhasil dihapus.',
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.',
+    };
   }
 }
 

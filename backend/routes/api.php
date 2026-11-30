@@ -12,6 +12,7 @@ use App\Http\Controllers\CustomExerciseController;
 use App\Http\Controllers\DailySessionController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\ExerciseController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SplitController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\UserPlanController;
@@ -36,6 +37,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Self-service Profile (View, Edit, Delete)
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::delete('/profile', [ProfileController::class, 'destroy']);
 
     // Exercise Library (official + authenticated user's approved custom exercises)
     Route::get('/exercises', [ExerciseController::class, 'index']);

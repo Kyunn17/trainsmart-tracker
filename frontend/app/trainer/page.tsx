@@ -250,7 +250,7 @@ export default function TrainerDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
             {pendingRequests.length > 0 && (
               <span className="px-3.5 py-2 bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-mono tabular-nums font-semibold rounded-xl">
                 {pendingRequests.length} Permintaan Baru
@@ -259,6 +259,12 @@ export default function TrainerDashboard() {
             <span className="px-3.5 py-2 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-mono tabular-nums font-semibold rounded-xl">
               {clients.length} Klien Aktif
             </span>
+            <Link
+              href="/profile"
+              className="min-h-[38px] px-3.5 py-2 bg-white hover:bg-[#ECEFE9] border border-[#8E9891] text-[#141916] text-xs font-semibold rounded-xl inline-flex items-center transition-colors"
+            >
+              Profil Trainer
+            </Link>
           </div>
         </div>
 

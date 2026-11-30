@@ -126,8 +126,20 @@ export interface User {
   clients?: User[];
   clients_count?: number;
   workout_logs_count?: number;
+  plans_count?: number;
+  active_plan?: UserPlan | null;
   workout_logs?: WorkoutLogEntry[];
   created_at?: string;
+}
+
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+  phone?: string | null;
+  specialization?: string | null;
+  current_password?: string;
+  new_password?: string;
+  new_password_confirmation?: string;
 }
 
 export interface ClientProgressSummary {
