@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { isDemoMode } from "@/lib/demoConfig";
+import { resetDemoDatabase } from "@/lib/demoApi";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -384,6 +386,22 @@ export default function AppShell({ children }: AppShellProps) {
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Keluar</span>
           </button>
+
+          {isDemoMode() && (
+            <div className="px-2.5 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-[#B45309]">Mode Demo Lokal</span>
+              <button
+                type="button"
+                onClick={() => {
+                  resetDemoDatabase();
+                  window.location.reload();
+                }}
+                className="font-bold text-[#A83D0B] hover:underline cursor-pointer"
+              >
+                Reset Data
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

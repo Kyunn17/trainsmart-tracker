@@ -22,6 +22,7 @@ import {
   CustomExercisePayload,
   MyExercisesResponse,
   Fact,
+  FactCritique,
   FactPayload,
   FactVoteValue,
   FactReportReason,
@@ -30,6 +31,9 @@ import {
   MyFactsResponse,
   AdminFactsQueueResponse,
 } from '@/types/workout';
+
+import { isDemoMode } from './demoConfig';
+import { demoApi } from './demoApi';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
 
@@ -79,6 +83,7 @@ export async function apiLogin(payload: { email: string; password: string }): Pr
   user?: User;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.login(payload);
   try {
     const res = await fetch(`${API_BASE}/login`, {
       method: 'POST',
@@ -121,6 +126,7 @@ export async function apiRegister(payload: {
   user?: User;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.register(payload);
   try {
     const res = await fetch(`${API_BASE}/register`, {
       method: 'POST',
@@ -148,6 +154,7 @@ export async function apiRegister(payload: {
 }
 
 export async function apiGetMe(): Promise<User | null> {
+  if (isDemoMode()) return demoApi.getMe();
   const token = getAuthToken();
   if (!token) return null;
   try {
@@ -166,6 +173,7 @@ export async function apiGetMe(): Promise<User | null> {
 }
 
 export async function apiLogout(): Promise<void> {
+  if (isDemoMode()) return demoApi.logout();
   try {
     await fetch(`${API_BASE}/logout`, {
       method: 'POST',
@@ -183,6 +191,7 @@ export async function apiLogout(): Promise<void> {
 /* ========================================================================= */
 
 export async function apiGetProfile(): Promise<User | null> {
+  if (isDemoMode()) return demoApi.getProfile();
   const token = getAuthToken();
   if (!token) return null;
   try {
@@ -204,6 +213,7 @@ export async function apiUpdateProfile(payload: UpdateProfilePayload): Promise<{
   user?: User;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.updateProfile(payload);
   try {
     const res = await fetch(`${API_BASE}/profile`, {
       method: 'PATCH',
@@ -236,6 +246,7 @@ export async function apiDeleteProfile(password: string): Promise<{
   message: string;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.deleteProfile(password);
   try {
     const res = await fetch(`${API_BASE}/profile`, {
       method: 'DELETE',
@@ -268,6 +279,7 @@ export async function apiDeleteProfile(password: string): Promise<{
 /* ========================================================================= */
 
 export async function getTrainers(): Promise<User[]> {
+  if (isDemoMode()) return demoApi.getTrainers();
   try {
     const res = await fetch(`${API_BASE}/trainers`, { cache: 'no-store' });
     const json = await res.json();
@@ -277,7 +289,9 @@ export async function getTrainers(): Promise<User[]> {
   }
 }
 
-export async function selectPersonalTrainer(trainerId: number | null): Promise<{ success: boolean; message: string; user?: User }> {
+export async function selectPersonalTrainer(trainerId: number | null): Promise<{
+  success: boolean; message: string; user?: User }> {
+  if (isDemoMode()) return demoApi.selectPersonalTrainer(trainerId);
   try {
     const res = await fetch(`${API_BASE}/client/select-trainer`, {
       method: 'POST',
@@ -300,6 +314,7 @@ export async function getClientMyProgress(): Promise<{
   trainer: User | null;
   logs: WorkoutLogEntry[];
 } | null> {
+  if (isDemoMode()) return demoApi.getClientMyProgress();
   try {
     const res = await fetch(`${API_BASE}/client/my-progress`, {
       headers: authHeaders(),
@@ -322,6 +337,7 @@ export async function getClientMyProgress(): Promise<{
 /* ========================================================================= */
 
 export async function getTrainerClients(): Promise<User[]> {
+  if (isDemoMode()) return demoApi.getTrainerClients();
   try {
     const res = await fetch(`${API_BASE}/trainer/clients`, {
       headers: authHeaders(),
@@ -335,7 +351,9 @@ export async function getTrainerClients(): Promise<User[]> {
   }
 }
 
-export async function addTrainerClient(email: string): Promise<{ success: boolean; message: string; data?: User }> {
+export async function addTrainerClient(email: string): Promise<{
+  success: boolean; message: string; data?: User }> {
+  if (isDemoMode()) return demoApi.addTrainerClient(email);
   try {
     const res = await fetch(`${API_BASE}/trainer/clients`, {
       method: 'POST',
@@ -353,7 +371,9 @@ export async function addTrainerClient(email: string): Promise<{ success: boolea
   }
 }
 
-export async function removeTrainerClient(clientId: number): Promise<{ success: boolean; message: string }> {
+export async function removeTrainerClient(clientId: number): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.removeTrainerClient(clientId);
   try {
     const res = await fetch(`${API_BASE}/trainer/clients/${clientId}`, {
       method: 'DELETE',
@@ -367,6 +387,7 @@ export async function removeTrainerClient(clientId: number): Promise<{ success: 
 }
 
 export async function getClientProgress(clientId: number): Promise<ClientProgressResponse | null> {
+  if (isDemoMode()) return demoApi.getClientProgress(clientId);
   try {
     const res = await fetch(`${API_BASE}/trainer/clients/${clientId}/progress`, {
       headers: authHeaders(),
@@ -391,6 +412,7 @@ export async function getAdminStats(): Promise<{
   total_exercises: number;
   total_tonnage_kg: number;
 } | null> {
+  if (isDemoMode()) return demoApi.getAdminStats();
   try {
     const res = await fetch(`${API_BASE}/admin/stats`, {
       headers: authHeaders(),
@@ -405,6 +427,7 @@ export async function getAdminStats(): Promise<{
 }
 
 export async function getAdminUsers(role?: string): Promise<User[]> {
+  if (isDemoMode()) return demoApi.getAdminUsers(role);
   try {
     const url = role ? `${API_BASE}/admin/users?role=${role}` : `${API_BASE}/admin/users`;
     const res = await fetch(url, {
@@ -419,7 +442,9 @@ export async function getAdminUsers(role?: string): Promise<User[]> {
   }
 }
 
-export async function updateAdminUser(id: number, payload: Partial<User>): Promise<{ success: boolean; message: string }> {
+export async function updateAdminUser(id: number, payload: Partial<User>): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.updateAdminUser(id, payload);
   try {
     const res = await fetch(`${API_BASE}/admin/users/${id}`, {
       method: 'PATCH',
@@ -433,7 +458,9 @@ export async function updateAdminUser(id: number, payload: Partial<User>): Promi
   }
 }
 
-export async function deleteAdminUser(id: number): Promise<{ success: boolean; message: string }> {
+export async function deleteAdminUser(id: number): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.deleteAdminUser(id);
   try {
     const res = await fetch(`${API_BASE}/admin/users/${id}`, {
       method: 'DELETE',
@@ -451,6 +478,7 @@ export async function deleteAdminUser(id: number): Promise<{ success: boolean; m
 /* ========================================================================= */
 
 export async function getCategories(): Promise<Category[]> {
+  if (isDemoMode()) return demoApi.getCategories();
   try {
     const res = await fetch(`${API_BASE}/categories`, {
       cache: 'no-store',
@@ -465,6 +493,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getCategoryById(id: string | number): Promise<Category | null> {
+  if (isDemoMode()) return demoApi.getCategoryById(id);
   try {
     const res = await fetch(`${API_BASE}/categories/${id}`, {
       cache: 'no-store',
@@ -484,7 +513,9 @@ export async function getCategoryById(id: string | number): Promise<Category | n
 export async function saveWorkoutLogs(
   logs: WorkoutLogEntry[],
   dailySessionId?: number
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.saveWorkoutLogs(logs, dailySessionId);
   try {
     const res = await fetch(`${API_BASE}/workout-logs`, {
       method: 'POST',
@@ -518,6 +549,7 @@ export async function saveWorkoutLogs(
 }
 
 export async function createExercise(categoryId: number, name: string) {
+  if (isDemoMode()) return demoApi.createExercise(categoryId, name);
   try {
     const res = await fetch(`${API_BASE}/exercises`, {
       method: 'POST',
@@ -535,6 +567,7 @@ export async function createExercise(categoryId: number, name: string) {
 }
 
 export async function getWorkoutHistory(): Promise<WorkoutLogEntry[]> {
+  if (isDemoMode()) return demoApi.getWorkoutHistory();
   try {
     const res = await fetch(`${API_BASE}/workout-logs`, {
       headers: authHeaders(),
@@ -561,6 +594,7 @@ export async function getAllSplits(filters?: {
   data: Split[];
   message?: string;
 }> {
+  if (isDemoMode()) return demoApi.getAllSplits(filters);
   const params = new URLSearchParams();
   if (filters?.days) params.set('days', String(filters.days));
   if (filters?.recommendation_level) {
@@ -597,6 +631,7 @@ export async function getSplitRecommendations(days: number): Promise<{
   data: Split[];
   message?: string;
 }> {
+  if (isDemoMode()) return demoApi.getSplitRecommendations(days);
   try {
     const res = await fetch(`${API_BASE}/splits/recommendations?days=${days}`, {
       headers: authHeaders(),
@@ -621,6 +656,7 @@ export async function getSplitRecommendations(days: number): Promise<{
 }
 
 export async function getSplitById(id: number): Promise<Split | null> {
+  if (isDemoMode()) return demoApi.getSplitById(id);
   try {
     const res = await fetch(`${API_BASE}/splits/${id}`, {
       headers: authHeaders(),
@@ -642,6 +678,7 @@ export async function getSplitById(id: number): Promise<Split | null> {
 export async function getExercises(
   filters: ExerciseFilters = {}
 ): Promise<PaginatedExercisesResponse> {
+  if (isDemoMode()) return demoApi.getExercises(filters);
   const params = new URLSearchParams();
   if (filters.search?.trim()) params.set('search', filters.search.trim());
   if (filters.muscle) params.set('muscle', filters.muscle);
@@ -687,6 +724,7 @@ export async function getExercises(
 export async function getExerciseDetail(
   idOrSlug: string | number
 ): Promise<Exercise | null> {
+  if (isDemoMode()) return demoApi.getExerciseDetail(idOrSlug);
   try {
     const res = await fetch(`${API_BASE}/exercises/${idOrSlug}`, {
       headers: authHeaders(),
@@ -712,6 +750,7 @@ export async function getUserPlan(): Promise<{
   muscle_frequency?: Record<string, number>;
   message?: string;
 }> {
+  if (isDemoMode()) return demoApi.getUserPlan();
   try {
     const res = await fetch(`${API_BASE}/user/plan`, {
       headers: authHeaders(),
@@ -746,6 +785,7 @@ export async function saveUserPlan(payload: SaveUserPlanPayload): Promise<{
   warnings: ScheduleWarning[];
   muscle_frequency?: Record<string, number>;
 }> {
+  if (isDemoMode()) return demoApi.saveUserPlan(payload);
   try {
     const res = await fetch(`${API_BASE}/user/plan`, {
       method: 'POST',
@@ -776,7 +816,9 @@ export async function saveUserPlan(payload: SaveUserPlanPayload): Promise<{
 
 export async function validateUserSchedule(
   payload: SaveUserPlanPayload
-): Promise<{ warnings: ScheduleWarning[]; muscle_frequency: Record<string, number> }> {
+): Promise<{
+  warnings: ScheduleWarning[]; muscle_frequency: Record<string, number> }> {
+  if (isDemoMode()) return demoApi.validateUserSchedule(payload.split_id, payload.days_per_week, payload.schedule);
   try {
     const res = await fetch(`${API_BASE}/user/plan/validate-schedule`, {
       method: 'POST',
@@ -799,6 +841,7 @@ export async function validateUserSchedule(
 /* ========================================================================= */
 
 export async function getTodaySession(): Promise<TodaySessionResponse | null> {
+  if (isDemoMode()) return demoApi.getTodaySession();
   try {
     const res = await fetch(`${API_BASE}/daily-sessions/today`, {
       headers: authHeaders(),
@@ -814,6 +857,7 @@ export async function getTodaySession(): Promise<TodaySessionResponse | null> {
 export async function getDailySessionById(
   id: number | string
 ): Promise<DailySession | null> {
+  if (isDemoMode()) return demoApi.getDailySessionById(Number(id));
   try {
     const res = await fetch(`${API_BASE}/daily-sessions/${id}`, {
       headers: authHeaders(),
@@ -830,7 +874,9 @@ export async function getDailySessionById(
 export async function updateDailySessionStatus(
   id: number,
   status: DailySessionStatus
-): Promise<{ success: boolean; message: string; data?: DailySession; conflict?: boolean }> {
+): Promise<{
+  success: boolean; message: string; data?: DailySession; conflict?: boolean }> {
+  if (isDemoMode()) return demoApi.updateDailySessionStatus(id, status);
   try {
     const res = await fetch(`${API_BASE}/daily-sessions/${id}/status`, {
       method: 'PATCH',
@@ -866,6 +912,7 @@ export async function rescheduleDailySession(
   data?: DailySession;
   shifted_days_count?: number;
 }> {
+  if (isDemoMode()) return demoApi.rescheduleDailySession(id, targetDate, reason);
   try {
     const res = await fetch(`${API_BASE}/daily-sessions/${id}/reschedule`, {
       method: 'POST',
@@ -896,7 +943,9 @@ export async function rescheduleDailySession(
 
 export async function getWeeklyEvaluation(
   period: 'last_week' | 'current_week' = 'last_week'
-): Promise<{ success: boolean; data?: WeeklyEvaluationResponse; message?: string }> {
+): Promise<{
+  success: boolean; data?: WeeklyEvaluationResponse; message?: string }> {
+  if (isDemoMode()) return demoApi.getWeeklyEvaluation(period);
   try {
     const res = await fetch(`${API_BASE}/evaluation/weekly?period=${period}`, {
       headers: authHeaders(),
@@ -924,6 +973,7 @@ export async function getWeeklyEvaluation(
 /* ========================================================================= */
 
 export async function getClientCoachingRequests(): Promise<CoachingRequest[]> {
+  if (isDemoMode()) return demoApi.getClientCoachingRequests();
   try {
     const res = await fetch(`${API_BASE}/client/coaching-requests`, {
       headers: authHeaders(),
@@ -940,7 +990,9 @@ export async function getClientCoachingRequests(): Promise<CoachingRequest[]> {
 export async function createCoachingRequest(
   trainerId: number,
   message?: string
-): Promise<{ success: boolean; message: string; data?: CoachingRequest }> {
+): Promise<{
+  success: boolean; message: string; data?: CoachingRequest }> {
+  if (isDemoMode()) return demoApi.createCoachingRequest(trainerId, message);
   try {
     const res = await fetch(`${API_BASE}/client/coaching-requests`, {
       method: 'POST',
@@ -960,6 +1012,7 @@ export async function createCoachingRequest(
 }
 
 export async function getTrainerCoachingRequests(): Promise<CoachingRequest[]> {
+  if (isDemoMode()) return demoApi.getTrainerCoachingRequests();
   try {
     const res = await fetch(`${API_BASE}/trainer/coaching-requests`, {
       headers: authHeaders(),
@@ -976,7 +1029,9 @@ export async function getTrainerCoachingRequests(): Promise<CoachingRequest[]> {
 export async function respondCoachingRequest(
   requestId: number,
   status: 'accepted' | 'rejected'
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.respondCoachingRequest(requestId, status);
   try {
     const res = await fetch(`${API_BASE}/trainer/coaching-requests/${requestId}`, {
       method: 'PATCH',
@@ -997,6 +1052,7 @@ export async function respondCoachingRequest(
 export async function getTrainerClientToday(
   clientId: number
 ): Promise<TrainerClientTodayResponse | null> {
+  if (isDemoMode()) return demoApi.getTrainerClientToday(clientId);
   try {
     const res = await fetch(`${API_BASE}/trainer/clients/${clientId}/today`, {
       headers: authHeaders(),
@@ -1014,7 +1070,9 @@ export async function overrideTrainerClientDailySession(
   date: string,
   status: DailySessionStatus,
   trainerNote: string
-): Promise<{ success: boolean; message: string; data?: DailySession }> {
+): Promise<{
+  success: boolean; message: string; data?: DailySession }> {
+  if (isDemoMode()) return demoApi.overrideTrainerClientDailySession(clientId, date, status, trainerNote);
   try {
     const res = await fetch(
       `${API_BASE}/trainer/clients/${clientId}/daily-sessions/${date}`,
@@ -1047,6 +1105,7 @@ export async function getAdminExercises(params: {
   page?: number;
   per_page?: number;
 } = {}): Promise<PaginatedExercisesResponse> {
+  if (isDemoMode()) return demoApi.getAdminExercises(params);
   const qs = new URLSearchParams();
   if (params.search?.trim()) qs.set('search', params.search.trim());
   if (params.muscle) qs.set('muscle', params.muscle);
@@ -1071,7 +1130,9 @@ export async function getAdminExercises(params: {
 
 export async function createAdminExercise(
   payload: AdminExercisePayload
-): Promise<{ success: boolean; message: string; data?: Exercise }> {
+): Promise<{
+  success: boolean; message: string; data?: Exercise }> {
+  if (isDemoMode()) return demoApi.createAdminExercise(payload);
   try {
     const res = await fetch(`${API_BASE}/admin/exercises`, {
       method: 'POST',
@@ -1093,7 +1154,9 @@ export async function createAdminExercise(
 export async function updateAdminExercise(
   id: number,
   payload: Partial<AdminExercisePayload>
-): Promise<{ success: boolean; message: string; data?: Exercise }> {
+): Promise<{
+  success: boolean; message: string; data?: Exercise }> {
+  if (isDemoMode()) return demoApi.updateAdminExercise(id, payload);
   try {
     const res = await fetch(`${API_BASE}/admin/exercises/${id}`, {
       method: 'PATCH',
@@ -1169,6 +1232,7 @@ export async function deleteAdminExerciseImage(
 }
 
 export async function getAdminSplits(): Promise<Split[]> {
+  if (isDemoMode()) return demoApi.getAdminSplits();
   try {
     const res = await fetch(`${API_BASE}/admin/splits`, {
       headers: authHeaders(),
@@ -1185,7 +1249,9 @@ export async function getAdminSplits(): Promise<Split[]> {
 export async function updateAdminSplit(
   id: number,
   payload: Partial<Split>
-): Promise<{ success: boolean; message: string; data?: Split }> {
+): Promise<{
+  success: boolean; message: string; data?: Split }> {
+  if (isDemoMode()) return demoApi.updateAdminSplit(id, payload);
   try {
     const res = await fetch(`${API_BASE}/admin/splits/${id}`, {
       method: 'PATCH',
@@ -1208,7 +1274,9 @@ export async function reviewAdminCustomExercise(
   id: number,
   action: 'approve' | 'reject',
   rejectionReason?: string
-): Promise<{ success: boolean; message: string; data?: Exercise }> {
+): Promise<{
+  success: boolean; message: string; data?: Exercise }> {
+  if (isDemoMode()) return demoApi.reviewAdminCustomExercise(id, action, rejectionReason);
   try {
     const res = await fetch(`${API_BASE}/admin/exercises/${id}/review`, {
       method: 'POST',
@@ -1232,7 +1300,9 @@ export async function reviewAdminCustomExercise(
 
 export async function promoteAdminCustomExercise(
   id: number
-): Promise<{ success: boolean; message: string; data?: Exercise }> {
+): Promise<{
+  success: boolean; message: string; data?: Exercise }> {
+  if (isDemoMode()) return demoApi.promoteAdminCustomExercise(id);
   try {
     const res = await fetch(`${API_BASE}/admin/exercises/${id}/promote`, {
       method: 'POST',
@@ -1255,6 +1325,7 @@ export async function promoteAdminCustomExercise(
 /* ========================================================================= */
 
 export async function getMyExercises(): Promise<MyExercisesResponse> {
+  if (isDemoMode()) return demoApi.getMyExercises();
   const res = await fetch(`${API_BASE}/my-exercises`, {
     headers: authHeaders(),
     cache: 'no-store',
@@ -1278,6 +1349,7 @@ export async function createCustomExercise(
   data?: Exercise;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.createCustomExercise(payload);
   try {
     const token = getAuthToken();
     const formData = new FormData();
@@ -1334,7 +1406,9 @@ export async function createCustomExercise(
 export async function updateCustomExercise(
   id: number,
   payload: Partial<CustomExercisePayload>
-): Promise<{ success: boolean; message: string; data?: Exercise }> {
+): Promise<{
+  success: boolean; message: string; data?: Exercise }> {
+  if (isDemoMode()) return demoApi.updateCustomExercise(id, payload);
   try {
     const res = await fetch(`${API_BASE}/my-exercises/${id}`, {
       method: 'PATCH',
@@ -1364,7 +1438,9 @@ export async function updateCustomExercise(
 
 export async function deleteCustomExercise(
   id: number
-): Promise<{ success: boolean; archived?: boolean; message: string }> {
+): Promise<{
+  success: boolean; archived?: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.deleteCustomExercise(id);
   try {
     const res = await fetch(`${API_BASE}/my-exercises/${id}`, {
       method: 'DELETE',
@@ -1449,6 +1525,7 @@ export async function getFacts(params?: {
   page?: number;
   per_page?: number;
 }): Promise<PaginatedFactsResponse | null> {
+  if (isDemoMode()) return demoApi.getFacts(params);
   try {
     const query = new URLSearchParams();
     if (params?.category && params.category !== 'all') query.set('category', params.category);
@@ -1475,6 +1552,7 @@ export async function getFactDetail(idOrSlug: string | number): Promise<{
   data?: Fact;
   message?: string;
 }> {
+  if (isDemoMode()) return demoApi.getFactDetail(idOrSlug);
   try {
     const res = await fetch(`${API_BASE}/facts/${idOrSlug}`, {
       headers: authHeaders(),
@@ -1491,6 +1569,7 @@ export async function getFactDetail(idOrSlug: string | number): Promise<{
 }
 
 export async function getMyFacts(): Promise<MyFactsResponse | null> {
+  if (isDemoMode()) return demoApi.getMyFacts();
   try {
     const res = await fetch(`${API_BASE}/facts/mine`, {
       headers: authHeaders(),
@@ -1509,6 +1588,7 @@ export async function createFact(payload: FactPayload): Promise<{
   data?: Fact;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.createFact(payload);
   try {
     const res = await fetch(`${API_BASE}/facts`, {
       method: 'POST',
@@ -1544,6 +1624,7 @@ export async function updateFact(
   data?: Fact;
   errors?: Record<string, string[]>;
 }> {
+  if (isDemoMode()) return demoApi.updateFact(id, payload);
   try {
     const res = await fetch(`${API_BASE}/facts/${id}`, {
       method: 'PATCH',
@@ -1570,7 +1651,9 @@ export async function updateFact(
   }
 }
 
-export async function deleteFact(id: number): Promise<{ success: boolean; message: string }> {
+export async function deleteFact(id: number): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.deleteFact(id);
   try {
     const res = await fetch(`${API_BASE}/facts/${id}`, {
       method: 'DELETE',
@@ -1597,6 +1680,7 @@ export async function voteFact(
     user_vote: FactVoteValue | null;
   };
 }> {
+  if (isDemoMode()) return demoApi.voteFact(factId, value);
   try {
     const res = await fetch(`${API_BASE}/facts/${factId}/vote`, {
       method: 'PUT',
@@ -1625,6 +1709,7 @@ export async function removeFactVote(factId: number): Promise<{
     user_vote: FactVoteValue | null;
   };
 }> {
+  if (isDemoMode()) return demoApi.removeFactVote(factId);
   try {
     const res = await fetch(`${API_BASE}/facts/${factId}/vote`, {
       method: 'DELETE',
@@ -1644,8 +1729,9 @@ export async function removeFactVote(factId: number): Promise<{
 export async function createFactCritique(factId: number, body: string): Promise<{
   success: boolean;
   message: string;
-  data?: Fact['critiques'] extends Array<infer T> ? T : never;
+  data?: FactCritique;
 }> {
+  if (isDemoMode()) return demoApi.createFactCritique(factId, body);
   try {
     const res = await fetch(`${API_BASE}/facts/${factId}/critiques`, {
       method: 'POST',
@@ -1666,7 +1752,9 @@ export async function createFactCritique(factId: number, body: string): Promise<
 export async function updateFactCritique(
   critiqueId: number,
   body: string
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.updateFactCritique(critiqueId, body);
   try {
     const res = await fetch(`${API_BASE}/critiques/${critiqueId}`, {
       method: 'PATCH',
@@ -1682,7 +1770,9 @@ export async function updateFactCritique(
 
 export async function deleteFactCritique(
   critiqueId: number
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.deleteFactCritique(critiqueId);
   try {
     const res = await fetch(`${API_BASE}/critiques/${critiqueId}`, {
       method: 'DELETE',
@@ -1702,7 +1792,9 @@ export async function reportFact(
     reason: FactReportReason;
     details?: string;
   }
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.reportFact(factId, payload);
   try {
     const res = await fetch(`${API_BASE}/facts/${factId}/reports`, {
       method: 'POST',
@@ -1719,6 +1811,7 @@ export async function reportFact(
 export async function getAdminFactsQueue(
   tab: 'pending' | 'flagged' | 'reported' | 'all' = 'pending'
 ): Promise<AdminFactsQueueResponse | null> {
+  if (isDemoMode()) return demoApi.getAdminFactsQueue(tab);
   try {
     const res = await fetch(`${API_BASE}/admin/facts/queue?tab=${tab}`, {
       headers: authHeaders(),
@@ -1738,7 +1831,9 @@ export async function reviewAdminFact(
     evidence_level?: FactEvidenceLevel;
     rejection_reason?: string;
   }
-): Promise<{ success: boolean; message: string; data?: Fact }> {
+): Promise<{
+  success: boolean; message: string; data?: Fact }> {
+  if (isDemoMode()) return demoApi.reviewAdminFact(factId, payload);
   try {
     const res = await fetch(`${API_BASE}/admin/facts/${factId}/review`, {
       method: 'POST',
@@ -1758,7 +1853,9 @@ export async function reviewAdminFact(
 
 export async function toggleHideFactCritique(
   critiqueId: number
-): Promise<{ success: boolean; message: string; is_hidden?: boolean }> {
+): Promise<{
+  success: boolean; message: string; is_hidden?: boolean }> {
+  if (isDemoMode()) return demoApi.toggleHideFactCritique(critiqueId);
   try {
     const res = await fetch(`${API_BASE}/admin/critiques/${critiqueId}/hide`, {
       method: 'PATCH',
@@ -1778,7 +1875,9 @@ export async function toggleHideFactCritique(
 export async function resolveAdminFactReport(
   reportId: number,
   status: 'reviewed' | 'dismissed'
-): Promise<{ success: boolean; message: string }> {
+): Promise<{
+  success: boolean; message: string }> {
+  if (isDemoMode()) return demoApi.resolveAdminFactReport(reportId, status);
   try {
     const res = await fetch(`${API_BASE}/admin/reports/${reportId}`, {
       method: 'PATCH',

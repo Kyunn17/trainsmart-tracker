@@ -14,6 +14,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { isDemoMode } from "@/lib/demoConfig";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -180,6 +181,50 @@ export default function LoginPage() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {isDemoMode() && (
+            <div className="mt-5 p-4 bg-[#FFF1EA] border border-[#F4C4AC] rounded-2xl space-y-2.5">
+              <p className="text-xs font-bold text-[#A83D0B]">
+                Mode Demo Aktif — Masuk Cepat 1-Klik (Password: password123)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  { label: "Member (Budi)", email: "budi@trainsmart.com" },
+                  { label: "Trainer (Arnold)", email: "arnold@trainsmart.com" },
+                  { label: "Admin", email: "admin@trainsmart.com" },
+                ].map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={async () => {
+                      setError(null);
+                      setEmail(acc.email);
+                      setPassword("password123");
+                      setIsLoading(true);
+                      const res = await login(acc.email, "password123");
+                      setIsLoading(false);
+                      if (res.success) {
+                        const role = res.user?.role;
+                        router.push(
+                          role === "admin"
+                            ? "/admin"
+                            : role === "trainer"
+                            ? "/trainer"
+                            : "/"
+                        );
+                      } else {
+                        setError(res.message || "Gagal login demo.");
+                      }
+                    }}
+                    className="min-h-[40px] px-3 bg-white hover:bg-[#ECEFE9] border border-[#F4C4AC] text-[#141916] text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                  >
+                    {acc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 pt-5 border-t border-[#DCE1D8] text-center text-sm text-[#48524C]">
             Belum punya akun?{" "}
