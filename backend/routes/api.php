@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminExerciseController;
+use App\Http\Controllers\AdminFactController;
 use App\Http\Controllers\AdminSplitController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\CustomExerciseController;
 use App\Http\Controllers\DailySessionController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\ExerciseController;
+use App\Http\Controllers\FactController;
+use App\Http\Controllers\FactInteractionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SplitController;
 use App\Http\Controllers\TrainerController;
@@ -31,6 +34,11 @@ Route::middleware('throttle:10,1')->group(function () {
 
 // Public trainer directory for the Home landing page (non-sensitive fields only)
 Route::get('/trainers', [ClientController::class, 'trainers']);
+
+// Publicly readable Facts feed & detail (auth optional for vote status; /facts/mine registered first)
+Route::get('/facts', [FactController::class, 'index']);
+Route::middleware('auth:sanctum')->get('/facts/mine', [FactController::class, 'mine']);
+Route::get('/facts/{idOrSlug}', [FactController::class, 'show']);
 
 // --- 2. Authenticated Routes (Protected by Laravel Sanctum) ---
 Route::middleware('auth:sanctum')->group(function () {
@@ -85,6 +93,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/daily-sessions/{id}/reschedule', [DailySessionController::class, 'reschedule'])->whereNumber('id');
     Route::get('/evaluation/weekly', [EvaluationController::class, 'weekly']);
 
+    // Facts Submission, Editing, Voting, Critiques & Reporting
+    Route::middleware('throttle:20,1')->post('/facts', [FactController::class, 'store']);
+    Route::patch('/facts/{id}', [FactController::class, 'update'])->whereNumber('id');
+    Route::delete('/facts/{id}', [FactController::class, 'destroy'])->whereNumber('id');
+    Route::put('/facts/{id}/vote', [FactInteractionController::class, 'upsertVote'])->whereNumber('id');
+    Route::delete('/facts/{id}/vote', [FactInteractionController::class, 'destroyVote'])->whereNumber('id');
+    Route::post('/facts/{id}/critiques', [FactInteractionController::class, 'storeCritique'])->whereNumber('id');
+    Route::patch('/critiques/{id}', [FactInteractionController::class, 'updateCritique'])->whereNumber('id');
+    Route::delete('/critiques/{id}', [FactInteractionController::class, 'destroyCritique'])->whereNumber('id');
+    Route::post('/facts/{id}/reports', [FactInteractionController::class, 'storeReport'])->whereNumber('id');
+
     // --- 3. Trainer Routes (Personal Trainer & Admin) ---
     Route::middleware('role:trainer,admin')->prefix('trainer')->group(function () {
         Route::get('/clients', [TrainerController::class, 'clients']);
@@ -112,5 +131,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/exercises/{id}/images/{imageId}', [AdminExerciseController::class, 'deleteImage'])->whereNumber(['id', 'imageId']);
         Route::get('/splits', [AdminSplitController::class, 'index']);
         Route::patch('/splits/{id}', [AdminSplitController::class, 'update'])->whereNumber('id');
+        Route::get('/facts/queue', [AdminFactController::class, 'queue']);
+        Route::post('/facts/{id}/review', [AdminFactController::class, 'review'])->whereNumber('id');
+        Route::patch('/critiques/{id}/hide', [AdminFactController::class, 'toggleHideCritique'])->whereNumber('id');
+        Route::patch('/reports/{id}', [AdminFactController::class, 'resolveReport'])->whereNumber('id');
     });
 });
