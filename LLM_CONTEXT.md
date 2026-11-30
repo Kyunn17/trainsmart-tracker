@@ -112,7 +112,16 @@ my-monorepo/
 | `POST` / `DELETE` | `/api/my-exercises/{id}/images` | Owner/Admin | Upload/delete local images for custom exercises |
 | `POST` | `/api/admin/exercises/{id}/review` | Admin | Approve (ACC) or reject (with reason) a user's custom exercise |
 | `POST` | `/api/admin/exercises/{id}/promote` | Admin | Promote a custom exercise to the official curated library |
-| `GET` / `PATCH` | `/api/admin/splits` | Admin | Manage split metadata |
+| `GET` | `/api/admin/splits` | Admin | Manage split metadata |
+| `GET` | `/api/facts` | Public (opt. Auth) | Approved facts feed (`category`, `evidence_level`, `search`, `sort=latest\|most_helpful` with 5-vote min threshold) |
+| `GET` | `/api/facts/mine` | Any Auth | User's own submitted facts (all statuses + `rejection_reason` + daily quota) |
+| `GET` | `/api/facts/{idOrSlug}` | `FactPolicy@view` | Fact detail, sources, vote aggregates, public non-hidden critiques |
+| `POST` / `PATCH` / `DELETE` | `/api/facts` | `FactPolicy` | Submit (max 3/day non-admin, min 1 valid DOI/URL source; non-admin starts `pending`; editing approved resets to `pending`) |
+| `PUT` / `DELETE` | `/api/facts/{id}/vote` | Client, Trainer | Helpful/not-helpful vote on approved facts (not own); triggers auto-flag (`>=5` votes & `>=40%` not helpful) |
+| `POST` / `PATCH` / `DELETE` | `/api/facts/{id}/critiques`, `/api/critiques/{id}` | `FactCritiquePolicy` | 1 public critique per user per fact; `>=3` critiques triggers auto-flag |
+| `POST` | `/api/facts/{id}/reports` | Any Auth | Report a fact or critique to admin queue |
+| `GET` / `POST` / `PATCH` | `/api/admin/facts/queue`, `/api/admin/facts/{id}/review`, `/api/admin/critiques/{id}/hide`, `/api/admin/reports/{id}` | Admin | Moderation queue (`pending`/`flagged`/`reported`), approve/reject/archive/dismiss_flag, hide critiques, resolve reports |
+| `GET` / `PATCH` / `DELETE` | `/api/profile` | Any Auth | Self-service profile view, edit (incl. trainer specialization & password), and password-confirmed account deletion (non-admin) |
 
 ---
 
@@ -126,7 +135,9 @@ my-monorepo/
 - `/exercises` (`exercises/page.tsx`): Searchable, filterable Exercise Library (`muscle`, `muscle_region`, `equipment`, `difficulty`, `scope`, `beginner_only`) with `ExerciseThumbnail`, `ExerciseDetailModal`, `"Custom"` badges, and `"Ajukan Gerakan Custom"` modal (`CustomExerciseModal`).
 - `/my-exercises` (`my-exercises/page.tsx`): User's private custom exercise manager showing approval statuses (`Menunggu ACC Admin`, `Disetujui & Aktif`, `Ditolak`), edit/re-submit, and safe archive/delete.
 - `/evaluation` (`evaluation/page.tsx`): Weekly evaluation dashboard (`Minggu Lalu` / `Minggu Ini`), 4 KPI cards, rule-based suggestions, and 7-day breakdown.
-- `/client/progress`, `/client/trainer`, `/trainer`, `/admin`, `/login`, `/register`.
+- `/facts`, `/facts/[slug]`, `/facts/submit`, `/facts/my`: Community-driven, admin-moderated research Facts feed (guest readable), detail view with sources, helpful/not-helpful voting, public critiques, reporting, submission form, and My Facts status tracker.
+- `/profile` (`profile/page.tsx`): Self-service member & trainer profile view, edit, and password-confirmed deletion.
+- `/client/progress`, `/client/trainer`, `/trainer`, `/admin` (includes `Moderasi Fakta` tab), `/login`, `/register`.
 
 ---
 

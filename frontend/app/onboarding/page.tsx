@@ -538,6 +538,15 @@ export default function OnboardingPage() {
                 <h2 className="text-xl font-bold text-[#141916]">
                   Pilihan Split untuk {daysPerWeek} Hari / Minggu
                 </h2>
+                <p className="text-xs text-[#626E67] mt-1">
+                  Ingin tahu alasan riset di balik frekuensi 2x/minggu?{" "}
+                  <Link
+                    href="/facts/frekuensi-latihan-otot-2x-seminggu"
+                    className="font-semibold text-[#A83D0B] hover:underline"
+                  >
+                    Baca ringkasan risetnya →
+                  </Link>
+                </p>
                 <p className="text-sm text-[#48524C] mt-0.5">
                   Semua opsi ditampilkan terbuka dengan tingkat rekomendasi dan
                   frekuensi otot mingguan. Anda bebas memilih program mana pun.

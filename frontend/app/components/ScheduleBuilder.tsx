@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import {
   DndContext,
   DragEndEvent,
@@ -507,7 +508,26 @@ export default function ScheduleBuilder({
                 ) : (
                   <Info className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
                 )}
-                <span>{w.message}</span>
+                <span>
+                  {w.message}
+                  {(w.code === "no_lower_body_session" ||
+                    w.code === "consecutive_muscle_overlap" ||
+                    w.code === "no_rest_day") && (
+                    <>
+                      {" "}
+                      <Link
+                        href={
+                          w.code === "no_rest_day"
+                            ? "/facts/peran-tidur-terhadap-pemulihan-dan-sintesis-otot"
+                            : "/facts/frekuensi-latihan-otot-2x-seminggu"
+                        }
+                        className="font-semibold text-[#A83D0B] hover:underline"
+                      >
+                        Pelajari riset terkait →
+                      </Link>
+                    </>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
