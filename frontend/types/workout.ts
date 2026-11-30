@@ -361,3 +361,142 @@ export interface AdminExercisePayload {
   is_active?: boolean;
   split_session_ids?: number[];
 }
+
+export type FactCategory = "training" | "nutrition" | "recovery" | "myth";
+export type FactEvidenceLevel = "strong" | "moderate" | "limited";
+export type FactStatus = "pending" | "approved" | "rejected" | "archived";
+export type FactVoteValue = "helpful" | "not_helpful";
+export type FactReportReason =
+  | "inaccurate"
+  | "misleading_source"
+  | "medical_claim"
+  | "promotion"
+  | "abusive"
+  | "other";
+
+export interface FactSource {
+  id?: number;
+  fact_id?: number;
+  title: string;
+  authors?: string | null;
+  year?: number | null;
+  journal?: string | null;
+  doi_or_url: string | null;
+}
+
+export interface FactCritique {
+  id: number;
+  fact_id: number;
+  user_id: number;
+  body: string;
+  is_hidden: boolean;
+  created_at?: string;
+  updated_at?: string;
+  user?: { id: number; name: string; role: UserRole } | null;
+  can_edit?: boolean;
+  can_delete?: boolean;
+}
+
+export interface FactReport {
+  id: number;
+  reporter_id: number;
+  fact_id: number;
+  fact_critique_id?: number | null;
+  reason: FactReportReason;
+  details?: string | null;
+  status: "pending" | "reviewed" | "dismissed";
+  created_at?: string;
+  reporter?: { id: number; name: string; role: UserRole } | null;
+  critique?: { id: number; body: string } | null;
+}
+
+export interface Fact {
+  id: number;
+  author_id: number;
+  title: string;
+  slug: string;
+  summary: string;
+  body: string;
+  category: FactCategory;
+  practical_takeaway: string;
+  evidence_level: FactEvidenceLevel;
+  status: FactStatus;
+  rejection_reason?: string | null;
+  reviewed_by?: number | null;
+  reviewed_at?: string | null;
+  published_at?: string | null;
+  is_flagged: boolean;
+  flagged_reason?: string | null;
+  flagged_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  helpful_votes_count: number;
+  not_helpful_votes_count: number;
+  total_votes_count: number;
+  helpful_ratio: number | null;
+  sources_count: number;
+  critiques_count: number;
+  user_vote?: FactVoteValue | null;
+  author?: { id: number; name: string; role: UserRole } | null;
+  reviewer?: { id: number; name: string } | null;
+  sources?: FactSource[];
+  critiques?: FactCritique[];
+  reports?: FactReport[];
+  permissions?: {
+    can_edit: boolean;
+    can_delete: boolean;
+    can_vote: boolean;
+    can_critique: boolean;
+  };
+}
+
+export interface FactPayload {
+  title: string;
+  summary: string;
+  body: string;
+  category: FactCategory;
+  practical_takeaway: string;
+  evidence_level: FactEvidenceLevel;
+  sources: Array<{
+    title: string;
+    authors?: string | null;
+    year?: number | null;
+    journal?: string | null;
+    doi_or_url: string;
+  }>;
+}
+
+export interface PaginatedFactsResponse {
+  status: string;
+  data: Fact[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    most_helpful_min_votes: number;
+  };
+}
+
+export interface MyFactsResponse {
+  status: string;
+  data: Fact[];
+  meta: {
+    total: number;
+    pending_count: number;
+    approved_count: number;
+    rejected_count: number;
+    daily_submissions_used: number;
+    daily_submissions_limit: number | null;
+  };
+}
+
+export interface AdminFactsQueueResponse {
+  status: string;
+  data: Fact[];
+  meta: {
+    pending_count: number;
+    flagged_count: number;
+    reported_count: number;
+  };
+}

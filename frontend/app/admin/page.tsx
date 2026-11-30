@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Dumbbell,
   Layers,
+  Newspaper,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/lib/api";
 import { User, UserRole } from "@/types/workout";
 import AdminLibraryManager from "@/app/components/AdminLibraryManager";
+import AdminFactsModeration from "@/app/components/AdminFactsModeration";
 
 interface AdminStats {
   total_users: number;
@@ -40,7 +42,9 @@ export default function AdminPanelPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [allTrainers, setAllTrainers] = useState<User[]>([]);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>("all");
-  const [activeAdminTab, setActiveAdminTab] = useState<"users" | "exercises" | "splits">("users");
+  const [activeAdminTab, setActiveAdminTab] = useState<
+    "users" | "exercises" | "splits" | "facts"
+  >("users");
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -291,9 +295,25 @@ export default function AdminPanelPage() {
             <Layers className="w-4 h-4" />
             <span>Program Split</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeAdminTab === "facts"}
+            onClick={() => setActiveAdminTab("facts")}
+            className={`h-11 px-4 rounded-xl border text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+              activeAdminTab === "facts"
+                ? "bg-[#141916] text-white border-[#141916]"
+                : "bg-white text-[#48524C] border-[#DCE1D8] hover:text-[#141916]"
+            }`}
+          >
+            <Newspaper className="w-4 h-4" />
+            <span>Moderasi Fakta</span>
+          </button>
         </div>
 
-        {activeAdminTab !== "users" ? (
+        {activeAdminTab === "facts" ? (
+          <AdminFactsModeration onToast={showToast} />
+        ) : activeAdminTab !== "users" ? (
           <AdminLibraryManager
             activeTab={activeAdminTab}
             onNotify={showToast}

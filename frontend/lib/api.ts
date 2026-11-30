@@ -21,6 +21,14 @@ import {
   ExerciseImage,
   CustomExercisePayload,
   MyExercisesResponse,
+  Fact,
+  FactPayload,
+  FactVoteValue,
+  FactReportReason,
+  FactEvidenceLevel,
+  PaginatedFactsResponse,
+  MyFactsResponse,
+  AdminFactsQueueResponse,
 } from '@/types/workout';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
@@ -1425,5 +1433,361 @@ export async function deleteCustomExerciseImage(
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Gagal menghapus gambar.';
     return { success: false, message: msg };
+  }
+}
+
+
+/* ========================================================================= */
+/* FACTS & MODERATION APIS                                                   */
+/* ========================================================================= */
+
+export async function getFacts(params?: {
+  category?: string;
+  evidence_level?: string;
+  search?: string;
+  sort?: 'latest' | 'most_helpful';
+  page?: number;
+  per_page?: number;
+}): Promise<PaginatedFactsResponse | null> {
+  try {
+    const query = new URLSearchParams();
+    if (params?.category && params.category !== 'all') query.set('category', params.category);
+    if (params?.evidence_level && params.evidence_level !== 'all') query.set('evidence_level', params.evidence_level);
+    if (params?.search?.trim()) query.set('search', params.search.trim());
+    if (params?.sort) query.set('sort', params.sort);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.per_page) query.set('per_page', String(params.per_page));
+
+    const qs = query.toString();
+    const res = await fetch(`${API_BASE}/facts${qs ? `?${qs}` : ''}`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function getFactDetail(idOrSlug: string | number): Promise<{
+  success: boolean;
+  data?: Fact;
+  message?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${idOrSlug}`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      return { success: false, message: json.message || 'Fakta tidak ditemukan.' };
+    }
+    return { success: true, data: json.data };
+  } catch {
+    return { success: false, message: 'Gagal terhubung ke server.' };
+  }
+}
+
+export async function getMyFacts(): Promise<MyFactsResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/mine`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function createFact(payload: FactPayload): Promise<{
+  success: boolean;
+  message: string;
+  data?: Fact;
+  errors?: Record<string, string[]>;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      const firstErr = json.errors
+        ? (Object.values(json.errors)[0] as string[])?.[0]
+        : null;
+      return {
+        success: false,
+        message: firstErr || json.message || 'Gagal mengajukan fakta.',
+        errors: json.errors,
+      };
+    }
+    return { success: true, message: json.message, data: json.data };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.',
+    };
+  }
+}
+
+export async function updateFact(
+  id: number,
+  payload: FactPayload
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: Fact;
+  errors?: Record<string, string[]>;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${id}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      const firstErr = json.errors
+        ? (Object.values(json.errors)[0] as string[])?.[0]
+        : null;
+      return {
+        success: false,
+        message: firstErr || json.message || 'Gagal memperbarui fakta.',
+        errors: json.errors,
+      };
+    }
+    return { success: true, message: json.message, data: json.data };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.',
+    };
+  }
+}
+
+export async function deleteFact(id: number): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    const json = await res.json();
+    return { success: res.ok, message: json.message || 'Fakta dihapus.' };
+  } catch {
+    return { success: false, message: 'Koneksi ke backend gagal.' };
+  }
+}
+
+export async function voteFact(
+  factId: number,
+  value: FactVoteValue
+): Promise<{
+  success: boolean;
+  message: string;
+  data?: {
+    helpful_votes_count: number;
+    not_helpful_votes_count: number;
+    total_votes_count: number;
+    helpful_ratio: number | null;
+    user_vote: FactVoteValue | null;
+  };
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${factId}/vote`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ value }),
+    });
+    const json = await res.json();
+    return {
+      success: res.ok,
+      message: json.message || 'Suara disimpan.',
+      data: json.data,
+    };
+  } catch {
+    return { success: false, message: 'Gagal mengirim suara.' };
+  }
+}
+
+export async function removeFactVote(factId: number): Promise<{
+  success: boolean;
+  message: string;
+  data?: {
+    helpful_votes_count: number;
+    not_helpful_votes_count: number;
+    total_votes_count: number;
+    helpful_ratio: number | null;
+    user_vote: FactVoteValue | null;
+  };
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${factId}/vote`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    const json = await res.json();
+    return {
+      success: res.ok,
+      message: json.message || 'Suara dibatalkan.',
+      data: json.data,
+    };
+  } catch {
+    return { success: false, message: 'Gagal membatalkan suara.' };
+  }
+}
+
+export async function createFactCritique(factId: number, body: string): Promise<{
+  success: boolean;
+  message: string;
+  data?: Fact['critiques'] extends Array<infer T> ? T : never;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${factId}/critiques`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ body }),
+    });
+    const json = await res.json();
+    return {
+      success: res.ok,
+      message: json.message || 'Kritik ditambahkan.',
+      data: json.data,
+    };
+  } catch {
+    return { success: false, message: 'Gagal mengirim kritik.' };
+  }
+}
+
+export async function updateFactCritique(
+  critiqueId: number,
+  body: string
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/critiques/${critiqueId}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ body }),
+    });
+    const json = await res.json();
+    return { success: res.ok, message: json.message || 'Kritik diperbarui.' };
+  } catch {
+    return { success: false, message: 'Gagal memperbarui kritik.' };
+  }
+}
+
+export async function deleteFactCritique(
+  critiqueId: number
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/critiques/${critiqueId}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    const json = await res.json();
+    return { success: res.ok, message: json.message || 'Kritik dihapus.' };
+  } catch {
+    return { success: false, message: 'Gagal menghapus kritik.' };
+  }
+}
+
+export async function reportFact(
+  factId: number,
+  payload: {
+    fact_critique_id?: number | null;
+    reason: FactReportReason;
+    details?: string;
+  }
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/facts/${factId}/reports`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    return { success: res.ok, message: json.message || 'Laporan dikirim.' };
+  } catch {
+    return { success: false, message: 'Gagal mengirim laporan.' };
+  }
+}
+
+export async function getAdminFactsQueue(
+  tab: 'pending' | 'flagged' | 'reported' | 'all' = 'pending'
+): Promise<AdminFactsQueueResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE}/admin/facts/queue?tab=${tab}`, {
+      headers: authHeaders(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function reviewAdminFact(
+  factId: number,
+  payload: {
+    action: 'approve' | 'reject' | 'archive' | 'dismiss_flag';
+    evidence_level?: FactEvidenceLevel;
+    rejection_reason?: string;
+  }
+): Promise<{ success: boolean; message: string; data?: Fact }> {
+  try {
+    const res = await fetch(`${API_BASE}/admin/facts/${factId}/review`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    return {
+      success: res.ok,
+      message: json.message || 'Aksi moderasi selesai.',
+      data: json.data,
+    };
+  } catch {
+    return { success: false, message: 'Gagal memproses moderasi.' };
+  }
+}
+
+export async function toggleHideFactCritique(
+  critiqueId: number
+): Promise<{ success: boolean; message: string; is_hidden?: boolean }> {
+  try {
+    const res = await fetch(`${API_BASE}/admin/critiques/${critiqueId}/hide`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+    });
+    const json = await res.json();
+    return {
+      success: res.ok,
+      message: json.message || 'Status kritik diperbarui.',
+      is_hidden: json.data?.is_hidden,
+    };
+  } catch {
+    return { success: false, message: 'Gagal mengubah visibilitas kritik.' };
+  }
+}
+
+export async function resolveAdminFactReport(
+  reportId: number,
+  status: 'reviewed' | 'dismissed'
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/admin/reports/${reportId}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    return { success: res.ok, message: json.message || 'Laporan diperbarui.' };
+  } catch {
+    return { success: false, message: 'Gagal memperbarui laporan.' };
   }
 }

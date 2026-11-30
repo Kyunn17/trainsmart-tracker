@@ -14,6 +14,7 @@ import {
   Layers,
   BookOpen,
   BarChart3,
+  Newspaper,
   UserCog,
   Menu,
   X,
@@ -51,7 +52,12 @@ export default function AppShell({ children }: AppShellProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobileOpen]);
 
-  const isPublicPath = PUBLIC_PATHS.includes(pathname);
+  const isPublicPath =
+    PUBLIC_PATHS.includes(pathname) ||
+    pathname === "/facts" ||
+    (pathname.startsWith("/facts/") &&
+      pathname !== "/facts/submit" &&
+      pathname !== "/facts/my");
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const isProtectedBlocked = !isPublicPath && !user;
   const showSidebar = Boolean(user) && !isAuthPage;
@@ -106,6 +112,12 @@ export default function AppShell({ children }: AppShellProps) {
         label: "Gerakan",
         icon: <BookOpen className="w-4 h-4 shrink-0" />,
         activeClass: "bg-[#FFF1EA] text-[#A83D0B] border-[#F4C4AC]",
+      },
+      {
+        href: "/facts",
+        label: "Fakta",
+        icon: <Newspaper className="w-4 h-4 shrink-0" />,
+        activeClass: "bg-[#FFF1EA] text-[#A83D0B] border-[#F4C4AC]",
       }
     );
 
@@ -149,7 +161,8 @@ export default function AppShell({ children }: AppShellProps) {
     (href === "/training" &&
       (pathname.startsWith("/session/") ||
         pathname.startsWith("/onboarding"))) ||
-    (href === "/exercises" && pathname === "/my-exercises");
+    (href === "/exercises" && pathname === "/my-exercises") ||
+    (href === "/facts" && pathname.startsWith("/facts"));
 
   // Block protected routes immediately until authenticated (redirects guests to /)
   if (isProtectedBlocked) {
@@ -216,6 +229,19 @@ export default function AppShell({ children }: AppShellProps) {
 
             {!user && (
               <nav aria-label="Navigasi pengunjung" className="flex items-center gap-2">
+                <Link
+                  href="/facts"
+                  className={`h-11 px-3.5 rounded-xl text-sm font-semibold hidden sm:flex items-center gap-1.5 border transition-all whitespace-nowrap ${
+                    isHome
+                      ? "bg-white/10 hover:bg-white/20 border-white/25 text-white backdrop-blur-sm"
+                      : pathname.startsWith("/facts")
+                      ? "bg-[#FFF1EA] border-[#F4C4AC] text-[#A83D0B]"
+                      : "bg-white hover:bg-[#ECEFE9] border-[#8E9891] text-[#141916]"
+                  }`}
+                >
+                  <Newspaper className="w-4 h-4" />
+                  <span>Fakta</span>
+                </Link>
                 <Link
                   href="/login"
                   className={`h-11 px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 border transition-all whitespace-nowrap ${
