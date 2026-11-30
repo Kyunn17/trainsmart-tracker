@@ -95,4 +95,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(CoachingRequest::class, 'trainer_id');
     }
+
+    public function facts()
+    {
+        return $this->hasMany(Fact::class, 'author_id');
+    }
+
+    public function factVotes()
+    {
+        return $this->hasMany(FactVote::class);
+    }
+
+    public function factCritiques()
+    {
+        return $this->hasMany(FactCritique::class);
+    }
 }

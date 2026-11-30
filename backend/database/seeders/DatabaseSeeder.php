@@ -74,10 +74,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Seed Indonesian workout splits & curated 53-exercise official library
+        // 3. Seed Indonesian workout splits, curated 53-exercise official library, and research-backed facts
         $this->call([
             SplitSeeder::class,
             CuratedExerciseSeeder::class,
+            FactSeeder::class,
         ]);
 
         // 4. Sample initial log for client Budi
