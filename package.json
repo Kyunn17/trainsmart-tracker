@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "TrainSmart - Hypertrophy Tracker Monorepo (Next.js, Laravel, Docusaurus)",
+  "packageManager": "npm@10.8.2",
   "workspaces": [
     "frontend",
     "docs"
