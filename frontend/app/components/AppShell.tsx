@@ -35,6 +35,11 @@ export default function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  useEffect(() => {
+    setDemoMode(isDemoMode());
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -387,7 +392,7 @@ export default function AppShell({ children }: AppShellProps) {
             <span>Keluar</span>
           </button>
 
-          {isDemoMode() && (
+          {demoMode && (
             <div className="px-2.5 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold text-[#B45309]">Mode Demo Lokal</span>
               <button

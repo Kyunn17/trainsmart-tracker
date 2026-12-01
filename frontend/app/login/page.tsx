@@ -25,6 +25,11 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  useEffect(() => {
+    setDemoMode(isDemoMode());
+  }, []);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -182,7 +187,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {isDemoMode() && (
+          {demoMode && (
             <div className="mt-5 p-4 bg-[#FFF1EA] border border-[#F4C4AC] rounded-2xl space-y-2.5">
               <p className="text-xs font-bold text-[#A83D0B]">
                 Mode Demo Aktif — Masuk Cepat 1-Klik (Password: password123)
