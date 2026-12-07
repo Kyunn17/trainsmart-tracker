@@ -42,7 +42,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    refreshUser();
+    let active = true;
+    (async () => {
+      try {
+        const me = await apiGetMe();
+        if (active) setUser(me);
+      } catch {
+        if (active) setUser(null);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email: string, pass: string) => {

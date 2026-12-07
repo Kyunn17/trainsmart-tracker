@@ -14,9 +14,12 @@ class WorkoutController extends Controller
     /**
      * Get all categories with exercises (Backwards compatible with /menu-latihan)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::with('exercises')->get();
+        $user = $request->user();
+        $categories = Category::with(['exercises' => function ($query) use ($user) {
+            $query->visibleInLibrary($user);
+        }])->get();
 
         return response()->json([
             'status' => 'success',
@@ -28,12 +31,14 @@ class WorkoutController extends Controller
     /**
      * Get single category with its exercises and latest logs for hypertrophy reference
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $category = Category::with(['exercises' => function ($query) {
-            $query->with(['workoutLogs' => function ($q) {
-                $q->latest()->limit(5);
-            }]);
+        $user = $request->user();
+        $category = Category::with(['exercises' => function ($query) use ($user) {
+            $query->visibleInLibrary($user)
+                ->with(['workoutLogs' => function ($q) use ($user) {
+                    $q->where('user_id', $user->id)->latest()->limit(5);
+                }]);
         }])->find($id);
 
         if (!$category) {
@@ -69,6 +74,20 @@ class WorkoutController extends Controller
         $authUser = $request->user();
         $userId = $authUser->id;
         $dailySessionId = $validated['daily_session_id'] ?? null;
+
+        if ($dailySessionId !== null) {
+            $ownedSession = DailySession::query()
+                ->where('id', $dailySessionId)
+                ->where('user_id', $userId)
+                ->exists();
+
+            if (!$ownedSession) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Anda tidak memiliki akses ke sesi harian tersebut.',
+                ], 403);
+            }
+        }
 
         // Enforce authorization: ensure all logged exercises are either official approved
         // or the authenticated user's own approved custom exercises.

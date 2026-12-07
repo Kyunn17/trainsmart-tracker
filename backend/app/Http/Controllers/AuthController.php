@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -17,20 +18,21 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed',
             'role' => 'nullable|in:client,trainer',
             'specialization' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'trainer_id' => 'nullable|exists:users,id',
+            'trainer_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'trainer')],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain atau login.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'role.in' => 'Pilihan peran hanya client atau trainer.',
+            'trainer_id.exists' => 'Personal Trainer yang dipilih tidak valid.',
         ]);
 
         $role = $validated['role'] ?? 'client';

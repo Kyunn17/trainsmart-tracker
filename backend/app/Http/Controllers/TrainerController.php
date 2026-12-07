@@ -33,23 +33,23 @@ class TrainerController extends Controller
     }
 
     /**
-     * Personal Trainer adds/links a client by email
+     * Personal Trainer adds/links an unassigned client by email
      */
     public function addClient(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ], [
             'email.required' => 'Email klien wajib diisi.',
-            'email.exists' => 'Akun dengan email ini tidak ditemukan di sistem.',
+            'email.email' => 'Format email tidak valid.',
         ]);
 
         $client = User::where('email', $validated['email'])->first();
 
-        if ($client->role !== 'client') {
+        if (!$client || $client->role !== 'client') {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Pengguna ini bukan akun Klien (perannya adalah ' . ucfirst($client->role) . ').',
+                'message' => 'Akun klien tidak tersedia atau tidak dapat ditambahkan.',
             ], 422);
         }
 
@@ -57,6 +57,13 @@ class TrainerController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => "{$client->name} sudah menjadi klien Anda.",
+            ], 422);
+        }
+
+        if ($client->trainer_id !== null) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Klien ini sudah dibimbing oleh Personal Trainer lain.',
             ], 422);
         }
 

@@ -7,6 +7,7 @@ use App\Models\WorkoutLog;
 use App\Models\Exercise;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -65,7 +66,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'role' => 'sometimes|in:admin,trainer,client',
-            'trainer_id' => 'nullable|exists:users,id',
+            'trainer_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'trainer')],
             'specialization' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
         ]);

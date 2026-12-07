@@ -614,7 +614,7 @@ export default function ProfilePage() {
                             htmlFor="new-password"
                             className="block text-xs font-semibold text-[#48524C] mb-1"
                           >
-                            Kata Sandi Baru (min. 6 karakter)
+                            Kata Sandi Baru (min. 8 karakter)
                           </label>
                           <input
                             id="new-password"

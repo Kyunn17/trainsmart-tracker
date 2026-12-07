@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,6 +28,7 @@ interface AppShellProps {
 }
 
 const PUBLIC_PATHS = ["/", "/login", "/register"];
+const emptySubscribe = () => () => {};
 
 export default function AppShell({ children }: AppShellProps) {
   const { user, isLoading, logout } = useAuth();
@@ -35,11 +36,7 @@ export default function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [demoMode, setDemoMode] = useState(false);
-
-  useEffect(() => {
-    setDemoMode(isDemoMode());
-  }, []);
+  const demoMode = useSyncExternalStore(emptySubscribe, isDemoMode, () => false);
 
   useEffect(() => {
     const handleScroll = () => {

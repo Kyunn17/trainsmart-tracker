@@ -65,8 +65,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Kata sandi minimal 6 karakter.");
+    if (password.length < 8) {
+      setError("Kata sandi minimal 8 karakter.");
       return;
     }
 
@@ -236,7 +236,7 @@ export default function RegisterPage() {
                     id="reg-password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
-                    placeholder="Min. 6 karakter"
+                    placeholder="Min. 8 karakter"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full h-11 pl-10 pr-11 bg-white border border-[#8E9891] rounded-xl text-sm text-[#141916] placeholder:text-[#626E67] focus:border-[#C84B11]"

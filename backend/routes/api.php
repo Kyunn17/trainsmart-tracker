@@ -72,14 +72,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/my-exercises', [CustomExerciseController::class, 'store']);
     Route::patch('/my-exercises/{id}', [CustomExerciseController::class, 'update'])->whereNumber('id');
     Route::delete('/my-exercises/{id}', [CustomExerciseController::class, 'destroy'])->whereNumber('id');
-    Route::post('/my-exercises/{id}/images', [CustomExerciseController::class, 'uploadImage'])->whereNumber('id');
+    Route::middleware('throttle:20,1')->post('/my-exercises/{id}/images', [CustomExerciseController::class, 'uploadImage'])->whereNumber('id');
     Route::delete('/my-exercises/{id}/images/{imageId}', [CustomExerciseController::class, 'deleteImage'])->whereNumber(['id', 'imageId']);
 
     // Client-specific actions
     Route::post('/client/select-trainer', [ClientController::class, 'selectTrainer']);
     Route::get('/client/my-progress', [ClientController::class, 'myProgress']);
     Route::get('/client/coaching-requests', [CoachingRequestController::class, 'clientIndex']);
-    Route::post('/client/coaching-requests', [CoachingRequestController::class, 'store']);
+    Route::middleware('throttle:20,1')->post('/client/coaching-requests', [CoachingRequestController::class, 'store']);
 
     // User Plan & Weekly Schedule Builder
     Route::get('/user/plan', [UserPlanController::class, 'show']);
@@ -99,10 +99,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/facts/{id}', [FactController::class, 'destroy'])->whereNumber('id');
     Route::put('/facts/{id}/vote', [FactInteractionController::class, 'upsertVote'])->whereNumber('id');
     Route::delete('/facts/{id}/vote', [FactInteractionController::class, 'destroyVote'])->whereNumber('id');
-    Route::post('/facts/{id}/critiques', [FactInteractionController::class, 'storeCritique'])->whereNumber('id');
+    Route::middleware('throttle:30,1')->post('/facts/{id}/critiques', [FactInteractionController::class, 'storeCritique'])->whereNumber('id');
     Route::patch('/critiques/{id}', [FactInteractionController::class, 'updateCritique'])->whereNumber('id');
     Route::delete('/critiques/{id}', [FactInteractionController::class, 'destroyCritique'])->whereNumber('id');
-    Route::post('/facts/{id}/reports', [FactInteractionController::class, 'storeReport'])->whereNumber('id');
+    Route::middleware('throttle:20,1')->post('/facts/{id}/reports', [FactInteractionController::class, 'storeReport'])->whereNumber('id');
 
     // --- 3. Trainer Routes (Personal Trainer & Admin) ---
     Route::middleware('role:trainer,admin')->prefix('trainer')->group(function () {

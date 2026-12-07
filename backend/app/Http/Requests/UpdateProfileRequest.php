@@ -28,7 +28,7 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:20'],
             'specialization' => ['nullable', 'string', 'max:255'],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
-            'new_password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
 
@@ -42,7 +42,7 @@ class UpdateProfileRequest extends FormRequest
             'phone.max' => 'Nomor telepon maksimal 20 karakter.',
             'specialization.max' => 'Spesialisasi maksimal 255 karakter.',
             'current_password.required_with' => 'Kata sandi saat ini wajib diisi untuk mengganti kata sandi.',
-            'new_password.min' => 'Kata sandi baru minimal 6 karakter.',
+            'new_password.min' => 'Kata sandi baru minimal 8 karakter.',
             'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ];
     }

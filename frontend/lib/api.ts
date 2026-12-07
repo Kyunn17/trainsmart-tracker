@@ -105,8 +105,8 @@ export async function apiLogin(payload: { email: string; password: string }): Pr
       token: data.token,
       user: data.user,
     };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Koneksi ke backend gagal.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.' };
   }
 }
 
@@ -148,8 +148,8 @@ export async function apiRegister(payload: {
       token: data.token,
       user: data.user,
     };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Koneksi ke backend gagal.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Koneksi ke backend gagal.' };
   }
 }
 
@@ -304,8 +304,8 @@ export async function selectPersonalTrainer(trainerId: number | null): Promise<{
       message: data.message || 'Pilihan trainer diperbarui.',
       user: data.data,
     };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Gagal mengubah trainer.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Gagal mengubah trainer.' };
   }
 }
 
@@ -366,8 +366,8 @@ export async function addTrainerClient(email: string): Promise<{
       message: data.message || 'Klien berhasil ditambahkan.',
       data: data.data,
     };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Gagal menambahkan klien.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Gagal menambahkan klien.' };
   }
 }
 
@@ -381,8 +381,8 @@ export async function removeTrainerClient(clientId: number): Promise<{
     });
     const data = await res.json();
     return { success: res.ok, message: data.message || 'Klien dilepas.' };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Gagal melepas klien.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Gagal melepas klien.' };
   }
 }
 
@@ -453,8 +453,8 @@ export async function updateAdminUser(id: number, payload: Partial<User>): Promi
     });
     const data = await res.json();
     return { success: res.ok, message: data.message || 'User berhasil diperbarui.' };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Gagal update user.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Gagal update user.' };
   }
 }
 
@@ -468,8 +468,8 @@ export async function deleteAdminUser(id: number): Promise<{
     });
     const data = await res.json();
     return { success: res.ok, message: data.message || 'User berhasil dihapus.' };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Gagal menghapus user.' };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : 'Gagal menghapus user.' };
   }
 }
 
@@ -539,11 +539,11 @@ export async function saveWorkoutLogs(
       success: true,
       message: data.message || 'Catatan hipertrofi berhasil disimpan!',
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error saving workout logs:', err);
     return {
       success: false,
-      message: err.message || 'Koneksi ke backend Laravel terputus.',
+      message: err instanceof Error ? err.message : 'Koneksi ke backend Laravel terputus.',
     };
   }
 }

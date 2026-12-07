@@ -44,6 +44,10 @@ class ProfileController extends Controller
                 ], 422);
             }
             $user->password = Hash::make($validated['new_password']);
+            $currentTokenId = $user->currentAccessToken()?->id;
+            $user->tokens()
+                ->when($currentTokenId, fn ($q) => $q->where('id', '!=', $currentTokenId))
+                ->delete();
         }
 
         $user->name = $validated['name'];
