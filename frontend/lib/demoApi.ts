@@ -520,7 +520,22 @@ export const demoApi = {
         c.role === "client"
     );
     if (!client) {
-      return { success: false, message: "Akun member tidak ditemukan." };
+      return {
+        success: false,
+        message: "Akun klien tidak tersedia atau tidak dapat ditambahkan.",
+      };
+    }
+    if (client.trainer_id === u.id) {
+      return {
+        success: false,
+        message: `${client.name} sudah menjadi klien Anda.`,
+      };
+    }
+    if (client.trainer_id !== null) {
+      return {
+        success: false,
+        message: "Klien ini sudah dibimbing oleh Personal Trainer lain.",
+      };
     }
     client.trainer_id = u.id;
     saveDb(db);

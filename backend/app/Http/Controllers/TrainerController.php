@@ -9,6 +9,7 @@ use App\Models\UserPlan;
 use App\Models\WorkoutLog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class TrainerController extends Controller
 {
@@ -196,10 +197,10 @@ class TrainerController extends Controller
         int $clientId,
         string $date
     ) {
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        if (Validator::make(['date' => $date], ['date' => ['required', 'date_format:Y-m-d']])->fails()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Format tanggal harus YYYY-MM-DD.',
+                'message' => 'Format tanggal tidak valid. Gunakan format YYYY-MM-DD yang benar.',
             ], 422);
         }
 
